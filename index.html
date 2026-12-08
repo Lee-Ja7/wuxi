@@ -366,6 +366,39 @@ tbody tr:hover{background:var(--sel)}
 @keyframes blink{50%{opacity:.15}}
 .construction{background:repeating-linear-gradient(45deg,#ffcd75 0 10px,#1a1c2c 10px 20px);color:#1a1c2c;padding:3px 10px;border:3px solid #1a1c2c;font-weight:bold}
 
+/* ---------- 客户端下载：Windows / Android ---------- */
+.downloads{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.dl-label{font:11px/1.5 var(--mono);letter-spacing:1px;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap}
+.dl-label a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.dl-label a:hover{color:#ffe600}
+.dl{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;
+  font:11px/1.4 var(--mono);font-weight:bold;letter-spacing:.4px;text-decoration:none;
+  color:var(--accent-ink);background:var(--primary-bg);
+  border:1px solid var(--accent);border-radius:var(--btn-radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.28);
+  transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease);
+}
+.dl:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px rgba(0,0,0,.35)}
+.dl:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+.dl:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.dl i{
+  display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;
+  font:10px/1 var(--font);font-style:normal;font-weight:bold;color:#fff;
+  background:rgba(0,0,0,.35);border-radius:2px;
+}
+.dl b{font-size:12px}
+.dl small{font-weight:normal;opacity:.82}
+[data-theme="y2k"] .dl-label{color:#c9b6f5;text-shadow:none}
+[data-theme="y2k"] .dl{border-color:#00f0ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 12px rgba(255,62,201,.7)}
+[data-theme="y2k"] .dl:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 18px #00f0ff}
+[data-theme="pixel"] .dl-label{color:#f4f0e6;text-shadow:none}
+[data-theme="pixel"] .dl{border:3px solid #333c57;border-radius:0;box-shadow:4px 4px 0 #333c57;color:#1a1c2c}
+[data-theme="pixel"] .dl i{border:1px solid #1a1c2c;border-radius:0;color:#f4f0e6}
+[data-theme="pixel"] .dl:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #333c57}
+[data-theme="pixel"] .dl:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #333c57}
+[data-theme="pixel"] .dl:focus-visible{outline:2px solid #ffcd75}
+
 /* 底部友情链接：小徽章排，尺寸克制与清风商标一致 */
 .footer-links{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:12px 0 4px;font:11px/1.5 var(--mono)}
 .fl-label{color:rgba(255,255,255,.72);letter-spacing:1px;margin-right:3px;white-space:nowrap}
@@ -601,6 +634,15 @@ tbody tr:hover{background:var(--sel)}
     <span class="badge qf-foot">清风 Studio 出品</span>
     <span class="badge" id="build-badge">Build 2001.01</span>
   </footer>
+  <nav class="downloads" aria-label="客户端下载">
+    <span class="dl-label">▼ 下载客户端 / <a href="https://github.com/Lee-Ja7/wuxi/releases/tag/wuxi" target="_blank" rel="noopener noreferrer">版本说明</a></span>
+    <a class="dl" href="https://github.com/Lee-Ja7/wuxi/releases/download/wuxi/WuxiLab.exe" target="_blank" rel="noopener noreferrer" title="下载 WuxiLab.exe（Windows）">
+      <i>⊞</i><b>Windows 版</b><small>WuxiLab.exe</small>
+    </a>
+    <a class="dl" href="https://github.com/Lee-Ja7/wuxi/releases/download/wuxi/WuxiLab.apk" target="_blank" rel="noopener noreferrer" title="下载 WuxiLab.apk（Android）">
+      <i>▣</i><b>Android 版</b><small>WuxiLab.apk</small>
+    </a>
+  </nav>
   <nav class="footer-links" aria-label="友情链接">
     <span class="fl-label">★ 友情链接 / LINKS ★</span>
     <a class="flink" href="https://qingfengstudio.cn" target="_blank" rel="noopener noreferrer" title="https://qingfengstudio.cn">
