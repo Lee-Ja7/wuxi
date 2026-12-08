@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="xp">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="雾溪实验室 — 纯离线的中文转乱码工具、GBK / UTF-8 编码转换器与乱码解码器">
+<title>雾溪实验室 · Wuxi Lab 2001 — 中文转乱码工具</title>
+<style>
+/* ========== 动画时长集中配置区（改这里即可全局调节） ========== */
+:root{
+  --d-fast:.16s; --d:.30s; --d-slow:.55s; --step:.10s;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --fs:13px;
+  --radius:8px; --btn-radius:4px;
+  --gap:12px;
+}
+@media (prefers-reduced-motion: reduce){
+  :root{ --d-fast:0s; --d:0s; --d-slow:0s; --step:0s; }
+}
+
+/* ========== 皮肤：Windows XP Luna（默认） ========== */
+[data-theme="xp"]{
+  --page-bg:#3a6ea5;
+  --win-bg:#ece9d8; --win-border:#0854d8; --win-shadow:0 14px 42px rgba(0,0,0,.45);
+  --title-bg:linear-gradient(180deg,#0b8bfa 0%,#0a6bee 9%,#0a5fe0 46%,#1169ee 54%,#3d94ff 100%);
+  --title-ink:#fff; --title-shadow:0 1px 1px rgba(0,0,0,.55);
+  --ink:#1b1b1b; --ink-soft:#4c4c4c;
+  --surface:#fff; --surface-2:#f7f6f1;
+  --line:#aca899; --line-soft:#d8d4c4;
+  --accent:#245edc; --accent-2:#3a93ff; --accent-ink:#fff;
+  --ok:#2e7d32; --warn:#b23b00;
+  --btn-bg:linear-gradient(180deg,#fff 0%,#f4f3ee 45%,#e6e3d8 55%,#f0eee7 100%);
+  --btn-ink:#1b1b1b; --btn-line:#8f8b7a;
+  --primary-bg:linear-gradient(180deg,#5ea6ff 0%,#2b7bf0 45%,#1e63d8 55%,#4b90f5 100%);
+  --sel:#d6e6ff;
+  --font:Tahoma,Verdana,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:"Courier New",Consolas,monospace;
+  --head-bg:linear-gradient(180deg,#fff 0%,#f3f1e8 100%);
+}
+/* ========== 皮肤：千禧年 Y2K 网页 ========== */
+[data-theme="y2k"]{
+  --page-bg:#160b33;
+  --win-bg:#e8e8f4; --win-border:#ff3ec9; --win-shadow:0 0 0 3px #00f0ff,0 0 28px #ff3ec9,0 18px 50px rgba(0,0,0,.6);
+  --title-bg:linear-gradient(90deg,#7a00ff,#ff3ec9,#00f0ff,#7a00ff);
+  --title-ink:#fff; --title-shadow:1px 1px 0 #2a0050;
+  --ink:#150a2e; --ink-soft:#4a3a70;
+  --surface:#fff; --surface-2:#f2eaff;
+  --line:#9b6bff; --line-soft:#c9b6f5;
+  --accent:#b400ff; --accent-2:#00c8ff; --accent-ink:#fff;
+  --ok:#007a55; --warn:#c4005a;
+  --btn-bg:linear-gradient(180deg,#fefeff 0%,#d9d0ff 60%,#b9a6f5 100%);
+  --btn-ink:#20005a; --btn-line:#7a00ff;
+  --primary-bg:linear-gradient(180deg,#ff7ae0,#b400ff 55%,#6a00c8);
+  --sel:#ffe600;
+  --font:Verdana,"Times New Roman","SimSun","Songti SC",serif;
+  --mono:"Courier New",monospace;
+  --head-bg:linear-gradient(180deg,#fff,#e3d5ff);
+  --radius:2px; --btn-radius:2px;
+}
+/* ========== 皮肤：像素画 8-bit ========== */
+[data-theme="pixel"]{
+  --page-bg:#1a1c2c;
+  --win-bg:#f4f0e6; --win-border:#333c57; --win-shadow:8px 8px 0 #101322;
+  --title-bg:#566c86;
+  --title-ink:#ffcd75; --title-shadow:2px 2px 0 #101322;
+  --ink:#1a1c2c; --ink-soft:#566c86;
+  --surface:#fffaf0; --surface-2:#e8e0cc;
+  --line:#333c57; --line-soft:#b8ae95;
+  --accent:#ef7d57; --accent-2:#ffcd75; --accent-ink:#1a1c2c;
+  --ok:#38b764; --warn:#b13e53;
+  --btn-bg:#e8e0cc; --btn-ink:#1a1c2c; --btn-line:#333c57;
+  --primary-bg:#ffcd75;
+  --sel:#ffcd75;
+  --font:"Courier New","Noto Sans Mono CJK SC",monospace;
+  --mono:"Courier New",monospace;
+  --head-bg:#e8e0cc;
+  --radius:0px; --btn-radius:0px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; padding:26px 18px 74px;
+  font:var(--fs)/1.6 var(--font); color:var(--ink);
+  background:var(--page-bg);
+  transition:background var(--d-slow) var(--ease),color var(--d) var(--ease);
+  -webkit-font-smoothing:antialiased;
+}
+[data-theme="xp"] body{
+  background:
+    radial-gradient(ellipse 130% 46% at 50% 104%,#3f8f2c 0%,#5fae38 42%,transparent 72%),
+    radial-gradient(ellipse 90% 26% at 50% 100%,#79c04a 0%,transparent 70%),
+    linear-gradient(180deg,#2a6bbd 0%,#5b9ae0 42%,#a9d2f3 68%,#d5e9fb 100%);
+  background-attachment:fixed;
+}
+[data-theme="y2k"] body{
+  background-color:#160b33;
+  background-image:
+    radial-gradient(1px 1px at 8% 14%,#fff 99%,transparent),
+    radial-gradient(1px 1px at 26% 62%,#9df 99%,transparent),
+    radial-gradient(2px 2px at 47% 22%,#ff9df0 99%,transparent),
+    radial-gradient(1px 1px at 68% 74%,#fff 99%,transparent),
+    radial-gradient(1px 1px at 88% 33%,#ffe600 99%,transparent),
+    radial-gradient(2px 2px at 92% 88%,#00f0ff 99%,transparent),
+    linear-gradient(90deg,rgba(0,240,255,.07) 1px,transparent 1px),
+    linear-gradient(0deg,rgba(255,62,201,.07) 1px,transparent 1px);
+  background-size:auto,auto,auto,auto,auto,auto,44px 44px,44px 44px;
+  background-attachment:fixed;
+}
+[data-theme="pixel"] body{
+  background-color:#1a1c2c;
+  background-image:
+    linear-gradient(45deg,#22253a 25%,transparent 25%,transparent 75%,#22253a 75%),
+    linear-gradient(45deg,#22253a 25%,transparent 25%,transparent 75%,#22253a 75%);
+  background-position:0 0,16px 16px; background-size:32px 32px;
+  image-rendering:pixelated;
+}
+[data-theme="pixel"] body{-webkit-font-smoothing:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:1020px;margin:0 auto}
+
+/* ---------- 窗口外壳 ---------- */
+.win{
+  border:1px solid var(--win-border); border-radius:var(--radius);
+  background:var(--win-bg); box-shadow:var(--win-shadow);
+  overflow:hidden; transition:box-shadow var(--d) var(--ease),border-color var(--d) var(--ease);
+  animation:winIn var(--d-slow) var(--ease) backwards;
+}
+@keyframes winIn{from{transform:translateY(14px) scale(.985)}to{transform:none}}
+.titlebar{
+  display:flex;align-items:center;gap:8px;height:32px;padding:0 5px 0 9px;
+  background:var(--title-bg);color:var(--title-ink);text-shadow:var(--title-shadow);
+  font-weight:bold;letter-spacing:.2px;
+}
+[data-theme="y2k"] .titlebar{background-size:220% 100%;animation:hueSlide 9s linear infinite}
+@keyframes hueSlide{0%{background-position:0% 0}100%{background-position:200% 0}}
+[data-theme="pixel"] .titlebar{border-bottom:3px solid var(--line);height:34px;letter-spacing:1px}
+.tb-icon{
+  width:18px;height:18px;flex:0 0 18px;border-radius:2px;
+  background:linear-gradient(135deg,#ffcd75,#ef7d57);border:1px solid rgba(0,0,0,.35);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.7);
+}
+[data-theme="pixel"] .tb-icon{border-radius:0;background:#ffcd75;box-shadow:inset -3px -3px 0 #ef7d57}
+.tb-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.tb-btns{display:flex;gap:3px;pointer-events:none}
+.tb-btns i{
+  width:21px;height:20px;display:grid;place-items:center;font:11px/1 var(--font);font-style:normal;
+  border:1px solid rgba(255,255,255,.7);border-radius:3px;
+  background:linear-gradient(180deg,#7fb4ff,#2b6fe0);color:#fff;text-shadow:none;
+}
+.tb-btns i:last-child{background:linear-gradient(180deg,#ff8b73,#d62d0d)}
+[data-theme="pixel"] .tb-btns i{border:2px solid #101322;border-radius:0;background:#566c86}
+[data-theme="pixel"] .tb-btns i:last-child{background:#b13e53}
+.menubar{
+  display:flex;gap:2px;padding:3px 8px;background:var(--surface-2);
+  border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-soft);
+}
+.menubar span{padding:1px 8px;border-radius:2px}
+.menubar span:hover{background:var(--sel);color:var(--ink)}
+[data-theme="pixel"] .menubar{border-bottom:3px solid var(--line)}
+.client{padding:0 0 2px}
+
+/* ---------- 页头 ---------- */
+.head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  padding:14px 16px 12px;background:var(--head-bg);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;
+  font-weight:bold;font-size:13px;letter-spacing:1px;color:#fff;text-align:center;line-height:1.15;
+  background:linear-gradient(145deg,var(--accent-2),var(--accent));
+  border:2px solid rgba(255,255,255,.75);border-radius:6px;
+  box-shadow:inset 0 2px 6px rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.22);
+}
+[data-theme="pixel"] .logo{border:3px solid var(--line);border-radius:0;box-shadow:4px 4px 0 var(--line);background:#ffcd75;color:#1a1c2c}
+[data-theme="y2k"] .logo{animation:logoGlow 2.6s ease-in-out infinite}
+@keyframes logoGlow{50%{box-shadow:inset 0 2px 6px rgba(255,255,255,.6),0 0 18px #ff3ec9,0 0 30px #00f0ff}}
+h1{margin:0;font-size:21px;letter-spacing:2px;line-height:1.25}
+[data-theme="pixel"] h1{letter-spacing:3px;text-shadow:2px 2px 0 #b8ae95}
+[data-theme="y2k"] h1{background:linear-gradient(90deg,#b400ff,#00c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{margin:2px 0 0;font:11px/1.4 var(--mono);letter-spacing:.6px;color:var(--ink-soft)}
+.head-right{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.counter{
+  font:11px/1 var(--mono);letter-spacing:1px;padding:8px 10px;
+  background:#0a0a0a;color:#6bff6b;border:2px inset var(--line-soft);
+  box-shadow:0 0 8px rgba(107,255,107,.25);white-space:nowrap;
+}
+.counter b{font-size:15px;letter-spacing:2px;display:inline-block;animation:flip var(--d-slow) var(--ease) backwards}
+@keyframes flip{from{transform:rotateX(80deg)}to{transform:none}}
+[data-theme="pixel"] .counter{color:#ffcd75;border:3px solid var(--line);box-shadow:3px 3px 0 var(--line)}
+.themes{border:1px solid var(--line-soft);border-radius:var(--btn-radius);padding:6px 8px 7px;margin:0;background:var(--surface)}
+.themes legend{font-size:10px;padding:0 4px;color:var(--ink-soft);letter-spacing:1px}
+.themes button{font-size:11px;padding:3px 8px}
+.themes button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px;background:var(--sel);color:var(--ink)}
+
+/* 清风个人商标：小尺寸、固定品牌色，三套皮肤下保持一致 */
+.title-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qf-mark{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;white-space:nowrap}
+.qf-seal{
+  display:inline-block;padding:2px 5px;font-size:10px;line-height:1.1;font-weight:bold;letter-spacing:1px;
+  color:#fff;background:#3470EE;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.18);
+}
+.qf-txt{font:9px/1 var(--mono);letter-spacing:.6px;color:#3470EE;opacity:.9}
+.qf-foot{font-size:10px;letter-spacing:1px;color:#9dc0ff;border-color:#3470EE;background:rgba(52,112,238,.18)}
+[data-theme="y2k"] .qf-foot,[data-theme="pixel"] .qf-foot{color:#3470EE;background:rgba(52,112,238,.12)}
+
+/* ---------- 跑马灯 ---------- */
+.marquee{overflow:hidden;background:#0a0a0a;color:#ffe600;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:11px/22px var(--mono);letter-spacing:.5px;white-space:nowrap}
+.mq-inner{display:inline-flex;animation:mq 22s linear infinite}
+.mq-inner span{padding-right:48px;flex:0 0 auto}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[data-theme="xp"] .marquee{background:#0a3d8f;color:#d9ecff}
+[data-theme="pixel"] .marquee{background:#333c57;color:#ffcd75;border-top:3px solid var(--line);border-bottom:3px solid var(--line)}
+[data-theme="pixel"] .mq-inner{animation-duration:30s}
+
+/* ---------- 标签页 ---------- */
+.tabs{display:flex;gap:4px;padding:9px 12px 0;background:var(--surface-2);border-bottom:2px solid var(--accent)}
+[data-theme="pixel"] .tabs{border-bottom:3px solid var(--line);gap:6px}
+.tabs button{
+  position:relative;font:inherit;font-size:12px;font-weight:bold;padding:7px 14px;cursor:pointer;
+  color:var(--ink-soft);background:var(--btn-bg);border:1px solid var(--line);border-bottom:none;
+  border-radius:var(--btn-radius) var(--btn-radius) 0 0;
+  transition:background var(--d-fast) var(--ease),color var(--d-fast) var(--ease),transform var(--d-fast) var(--ease);
+}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{
+  background:var(--win-bg);color:var(--ink);border-color:var(--accent);
+  transform:translateY(2px);padding-bottom:9px;z-index:2;
+}
+[data-theme="pixel"] .tabs button[aria-selected="true"]{background:var(--accent-2);border:3px solid var(--line);transform:translateY(3px);box-shadow:3px -3px 0 var(--line)}
+[data-theme="y2k"] .tabs button[aria-selected="true"]{background:var(--sel)}
+.panes{padding:16px}
+.pane[hidden]{display:none}
+.pane.enter{animation:paneIn var(--d) var(--ease) backwards}
+@keyframes paneIn{from{transform:translateY(8px)}to{transform:none}}
+.pane-head{margin-bottom:14px}
+.pane-head h2{margin:0 0 4px;font-size:16px;letter-spacing:.5px}
+.pane-head p{margin:0;font-size:12px;color:var(--ink-soft);max-width:74ch}
+
+/* ---------- 通用控件 ---------- */
+button,select,input,textarea{font-family:inherit;font-size:inherit}
+button{
+  cursor:pointer;color:var(--btn-ink);background:var(--btn-bg);
+  border:1px solid var(--btn-line);border-radius:var(--btn-radius);
+  padding:6px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease);
+}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-theme="pixel"] button{border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:6px 12px}
+[data-theme="pixel"] button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+[data-theme="pixel"] button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+button.primary{background:var(--primary-bg);color:var(--accent-ink);border-color:var(--accent);font-weight:bold;padding:7px 18px;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+[data-theme="pixel"] button.primary{color:#1a1c2c;text-shadow:none}
+button.link{background:none;border:none;box-shadow:none;color:var(--accent);text-decoration:underline;padding:2px 4px}
+button.ghost{background:var(--surface)}
+button:disabled{opacity:.5;cursor:not-allowed}
+select,textarea,input[type=text]{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--btn-radius);padding:6px 8px;
+}
+[data-theme="pixel"] select,[data-theme="pixel"] textarea,[data-theme="pixel"] input[type=text]{border:3px solid var(--line);border-radius:0}
+textarea{width:100%;min-height:104px;resize:vertical;line-height:1.65;font-size:13px}
+textarea.mono{font-family:var(--mono)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row label{font-size:12px;color:var(--ink-soft)}
+.tip{font-size:11px;color:var(--ink-soft)}
+.spacer{flex:1}
+.mode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;margin-bottom:12px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--btn-radius)}
+.opt{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px}
+.opt input{accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-soft);cursor:pointer}
+.chk input{accent-color:var(--accent)}
+
+.hot{display:inline-block;font-size:9px;margin-left:5px;padding:0 4px;line-height:15px;background:var(--warn);color:#fff;border-radius:2px;vertical-align:middle;letter-spacing:0}
+.presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 10px;background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--btn-radius)}
+.presets>span{font-size:11px;color:var(--ink-soft);margin-right:4px}
+.presets button{font-size:11px;padding:3px 9px}
+.presets button.on{background:var(--sel);border-color:var(--accent);font-weight:bold}
+.box.output{border:2px solid var(--accent)}
+[data-theme="pixel"] .box.output{border-width:3px}
+
+/* ---------- 输入/输出 ---------- */
+.io{display:grid;grid-template-columns:1fr 30px 1fr;gap:10px;align-items:stretch}
+.io.single{grid-template-columns:1fr 1fr}
+.box{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--btn-radius);padding:9px;gap:6px}
+[data-theme="pixel"] .box{border:3px solid var(--line);box-shadow:4px 4px 0 var(--line)}
+.box-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.box-h label,.box>label{font-weight:bold;font-size:12px}
+.box-h span{font:10px/1.3 var(--mono);color:var(--ink-soft)}
+.box textarea{flex:1;border:1px solid var(--line-soft);min-height:108px}
+.box-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:10px/1.4 var(--mono);color:var(--ink-soft)}
+.box-f button{font-size:11px;padding:4px 9px}
+.arrow{display:grid;place-items:center;font-size:20px;color:var(--accent);font-weight:bold}
+
+/* ---------- 流水线（阶段清晰） ---------- */
+.pipeline{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:14px 0 8px}
+.stage{
+  position:relative;flex:1 1 0;min-width:110px;padding:8px 10px 8px 16px;
+  font-size:11px;line-height:1.35;background:var(--surface-2);border:1px solid var(--line-soft);
+  color:var(--ink-soft);
+}
+.stage b{display:block;font-size:11px;color:var(--ink)}
+.stage+.stage{margin-left:8px}
+.stage+.stage::before{content:"›";position:absolute;left:-9px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:17px;font-weight:bold}
+[data-theme="pixel"] .stage{border:2px solid var(--line);padding-left:12px}
+.pipeline.run .stage{animation:stageOn var(--d-slow) var(--ease) backwards;animation-delay:calc(var(--i) * var(--step))}
+@keyframes stageOn{
+  0%{transform:translateY(4px);background:var(--surface-2)}
+  55%{background:var(--sel);color:var(--ink)}
+  100%{transform:none;background:var(--surface-2)}
+}
+.hexdump{
+  font:11px/1.7 var(--mono);background:#10131f;color:#a9e7b0;padding:10px 12px;
+  border:1px solid var(--line);border-radius:var(--btn-radius);
+  white-space:pre;overflow-x:auto;max-height:150px;overflow-y:auto;
+}
+[data-theme="pixel"] .hexdump{border:3px solid var(--line);background:#1a1c2c;color:#ffcd75}
+.hexdump .off{color:#7a8ba8}
+.hexdump .asc{color:#ffd479}
+.msg{margin:10px 0 0;padding:7px 10px;font-size:12px;border-left:3px solid var(--accent);background:var(--surface-2)}
+.msg.err{border-color:var(--warn);color:var(--warn)}
+.msg.ok{border-color:var(--ok);color:var(--ok)}
+
+/* ---------- 表格 / 候选 ---------- */
+.matrix{margin-top:16px}
+.matrix h3,.result h3,.manual h3{font-size:13px;margin:0 0 8px;letter-spacing:.5px}
+h3 small{font-weight:normal;font-size:11px;color:var(--ink-soft);margin-left:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;background:var(--surface)}
+th,td{text-align:left;padding:6px 9px;border:1px solid var(--line-soft);vertical-align:top}
+th{background:var(--surface-2);font-size:11px;white-space:nowrap}
+td.enc{font:11px var(--mono);white-space:nowrap;color:var(--ink-soft)}
+td.fx{font-size:13px;word-break:break-all}
+tbody tr{cursor:pointer;transition:background var(--d-fast) var(--ease)}
+tbody tr:hover{background:var(--sel)}
+.cands{display:grid;gap:8px}
+.cand{
+  display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 11px;
+  background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--btn-radius);cursor:pointer;
+  animation:paneIn var(--d) var(--ease) backwards;animation-delay:calc(var(--i) * var(--step));
+  transition:border-color var(--d-fast) var(--ease),background var(--d-fast) var(--ease);
+}
+.cand:hover,.cand.picked{border-color:var(--accent);background:var(--surface-2)}
+.cand.exact{border-left:4px solid var(--ok)}
+[data-theme="pixel"] .cand.exact{border-left:6px solid var(--ok)}
+.cand .txt{font-size:13px;word-break:break-all;grid-column:1}
+.cand .meta{font:10px var(--mono);color:var(--ink-soft);grid-column:1}
+.cand .rate{text-align:right;font:11px var(--mono);grid-column:2;grid-row:1/3;align-self:center;white-space:nowrap}
+.bar{height:5px;background:var(--line-soft);border-radius:3px;overflow:hidden;margin-top:5px;grid-column:1/-1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.manual{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.manual .row{margin:0 0 10px}
+.manual textarea{min-height:82px}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{display:flex;justify-content:space-between;gap:12px;padding:5px 10px;font:11px/1.5 var(--mono);color:var(--ink-soft);background:var(--surface-2);border-top:1px solid var(--line)}
+[data-theme="pixel"] .statusbar{border-top:3px solid var(--line)}
+.footnotes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 0;font:11px/1.5 var(--mono);color:rgba(255,255,255,.85)}
+.badge{padding:4px 9px;border:1px solid currentColor;background:rgba(0,0,0,.28);letter-spacing:.5px}
+[data-theme="pixel"] .badge{border:3px solid #333c57;background:#f4f0e6;color:#1a1c2c;box-shadow:3px 3px 0 #333c57}
+.xp-only,.y2k-only,.pixel-only{display:none}
+[data-theme="y2k"] .y2k-only,[data-theme="pixel"] .pixel-only,[data-theme="xp"] .xp-only{display:inline-block}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.construction{background:repeating-linear-gradient(45deg,#ffcd75 0 10px,#1a1c2c 10px 20px);color:#1a1c2c;padding:3px 10px;border:3px solid #1a1c2c;font-weight:bold}
+
+/* 底部友情链接：小徽章排，尺寸克制与清风商标一致 */
+.footer-links{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:12px 0 4px;font:11px/1.5 var(--mono)}
+.fl-label{color:rgba(255,255,255,.72);letter-spacing:1px;margin-right:3px;white-space:nowrap}
+.flink{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;white-space:nowrap;
+  color:#fff;text-decoration:none;background:rgba(0,0,0,.48);
+  border:1px solid rgba(255,255,255,.45);border-radius:3px;
+  transition:transform var(--d-fast) var(--ease),background var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease);
+}
+.flink:hover{background:#3470EE;color:#fff;transform:translateY(-2px);box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.flink:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.flink i{
+  display:grid;place-items:center;width:16px;height:16px;flex:0 0 16px;
+  font:10px/1 var(--font);font-style:normal;font-weight:bold;color:#fff;
+  background:#3470EE;border-radius:2px;
+}
+.flink small{font-size:9px;opacity:.75;letter-spacing:.2px}
+[data-theme="y2k"] .fl-label{color:#c9b6f5}
+[data-theme="y2k"] .flink{border-color:#00f0ff;background:rgba(122,0,255,.35)}
+[data-theme="y2k"] .flink:hover{background:#ff3ec9;border-color:#ffe600}
+[data-theme="pixel"] .fl-label{color:#f4f0e6}
+[data-theme="pixel"] .flink{background:#f4f0e6;color:#1a1c2c;border:3px solid #333c57;border-radius:0;box-shadow:3px 3px 0 #333c57}
+[data-theme="pixel"] .flink:hover{background:#ffcd75;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #333c57}
+[data-theme="pixel"] .flink:focus-visible{outline:2px solid #ffcd75}
+[data-theme="pixel"] .flink i{border-radius:0;border:1px solid #1a1c2c}
+[data-theme="pixel"] .flink small{opacity:.7}
+
+/* ---------- 任务栏 ---------- */
+.taskbar{
+  position:fixed;left:0;right:0;bottom:0;height:38px;display:flex;align-items:center;gap:8px;padding:0 8px;
+  z-index:20;font-size:12px;
+  background:linear-gradient(180deg,#3a8cf5 0%,#245edc 8%,#1c4fbe 100%);
+  border-top:1px solid #5ba0ff;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.25);
+}
+[data-theme="y2k"] .taskbar{background:linear-gradient(180deg,#ff3ec9,#7a00ff);border-top:2px solid #00f0ff}
+[data-theme="pixel"] .taskbar{background:#566c86;border-top:3px solid #101322;box-shadow:0 -4px 0 #101322;color:#ffcd75}
+.start{display:flex;align-items:center;gap:6px;font-weight:bold;color:#fff;background:linear-gradient(180deg,#68c25a,#2e7d32);border:1px solid #1c5a20;border-radius:5px;padding:5px 12px;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+[data-theme="pixel"] .start{border:3px solid #101322;box-shadow:3px 3px 0 #101322;color:#1a1c2c;background:#38b764;border-radius:0}
+[data-theme="y2k"] .start{background:linear-gradient(180deg,#ffe600,#ff8a00);color:#20005a;border-color:#7a00ff}
+.tb-divider{width:2px;height:24px;background:rgba(255,255,255,.35)}
+.tb-tasks{flex:1;display:flex;gap:6px;min-width:0}
+.tb-task{padding:4px 12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+[data-theme="pixel"] .tb-task{border:2px solid #101322;border-radius:0}
+.tray{padding:4px 10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.18);font:12px var(--mono);white-space:nowrap}
+[data-theme="pixel"] .tray{border:2px solid #101322}
+
+@media (max-width:820px){
+  body{padding:14px 10px 66px}
+  .io,.io.single{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);height:20px}
+  .head{padding:12px}
+  .panes{padding:12px}
+  .stage{min-width:100%;margin:0!important;margin-bottom:6px!important}
+  .stage+.stage::before{content:"↓";left:50%;top:-13px;transform:translateX(-50%)}
+  .tabs{overflow-x:auto}
+  .tabs button{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .mq-inner{animation:none;display:block;text-align:center}
+  .mq-inner span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="win" aria-label="雾溪实验室主窗口">
+    <div class="titlebar">
+      <span class="tb-icon" aria-hidden="true"></span>
+      <span class="tb-title">雾溪实验室 — Wuxi Lab 2001</span>
+      <span class="tb-btns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+    </div>
+    <div class="menubar" aria-hidden="true"><span>文件(F)</span><span>编辑(E)</span><span>查看(V)</span><span>工具(T)</span><span>帮助(H)</span></div>
+
+    <div class="client">
+      <header class="head">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">雾溪<br>LAB</div>
+          <div>
+            <div class="title-line">
+              <h1>雾溪实验室</h1>
+              <span class="qf-mark" title="清风工作室 出品">
+                <span class="qf-seal">清风</span><span class="qf-txt">STUDIO · 出品</span>
+              </span>
+            </div>
+            <p class="tagline">中文转乱码 · 乱码还原 · GBK/UTF-8 · WUXI LAB · EST. 2001 · 纯离线</p>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="counter" title="本站访客计数器（保存在本机）">VISITORS <b id="hits">000001</b></div>
+          <fieldset class="themes">
+            <legend>界面皮肤</legend>
+            <button type="button" data-set-theme="xp" aria-pressed="true">Windows XP</button>
+            <button type="button" data-set-theme="y2k" aria-pressed="false">千禧年</button>
+            <button type="button" data-set-theme="pixel" aria-pressed="false">像素画</button>
+          </fieldset>
+        </div>
+      </header>
+
+      <div class="marquee" aria-hidden="true"><div class="mq-inner" id="mq-text"><span></span><span></span></div></div>
+
+      <nav class="tabs" role="tablist" aria-label="工具选择">
+        <button role="tab" id="tab-2" aria-controls="pane-2" aria-selected="true" tabindex="0" data-label="中文转乱码">① 中文转乱码<span class="hot">主功能</span></button>
+        <button role="tab" id="tab-3" aria-controls="pane-3" aria-selected="false" tabindex="-1" data-label="乱码解码">② 乱码解码</button>
+        <button role="tab" id="tab-1" aria-controls="pane-1" aria-selected="false" tabindex="-1" data-label="GBK 转 UTF-8">③ GBK ⇄ UTF-8</button>
+      </nav>
+
+      <div class="panes">
+        <!-- ===== 面板 1：编码转换 ===== -->
+        <section class="pane" role="tabpanel" id="pane-1" aria-labelledby="tab-1" hidden>
+          <div class="pane-head">
+            <h2>GBK ⇄ UTF-8 编码转换</h2>
+            <p>真·字节级转换，不依赖任何服务器。GBK → UTF-8 读入原始字节；UTF-8 → GBK 可导出真正的 GBK 编码文本文件。</p>
+          </div>
+
+          <div class="mode-row">
+            <label class="opt"><input type="radio" name="cmode" value="g2u" checked><span>GBK → UTF-8</span></label>
+            <button type="button" id="swap" class="ghost">⇄ 互换方向</button>
+            <label class="opt"><input type="radio" name="cmode" value="u2g"><span>UTF-8 → GBK</span></label>
+            <span class="spacer"></span>
+            <button type="button" id="demo1" class="link">填入示例</button>
+          </div>
+
+          <div class="io">
+            <div class="box">
+              <div class="box-h"><label for="c-in" id="c-in-label">GBK 字节（HEX）</label><span id="c-in-hint">空格 / 0x / 逗号 均可</span></div>
+              <textarea id="c-in" class="mono" spellcheck="false" placeholder="C4 E3 BA C3"></textarea>
+              <div class="box-f">
+                <button type="button" id="openfile">打开 GBK 文件…</button>
+                <input type="file" id="file" hidden accept=".txt,text/plain,.dat">
+                <label class="chk"><input type="checkbox" id="c-b64"> 输入为 Base64</label>
+                <span id="c-in-count">0 字节</span>
+              </div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="box">
+              <div class="box-h"><label for="c-out" id="c-out-label">解码后的文本</label><span id="c-out-hint">Unicode / UTF-8</span></div>
+              <textarea id="c-out" readonly spellcheck="false"></textarea>
+              <div class="box-f">
+                <button type="button" id="c-copy">复制结果</button>
+                <button type="button" id="c-download">下载 .txt（GBK）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pipeline" id="pipe1" aria-label="转换流程"></div>
+          <div class="hexdump" id="hexdump" aria-label="字节检视">字节检视：等待输入…</div>
+          <div class="row"><button type="button" id="c-run" class="primary">开始转换</button><span class="tip">输入时自动转换 · Ctrl + Enter 立即执行</span></div>
+          <div id="c-msg"></div>
+        </section>
+
+        <!-- ===== 面板 2：乱码制造机 ===== -->
+        <section class="pane enter" role="tabpanel" id="pane-2" aria-labelledby="tab-2">
+          <div class="pane-head">
+            <h2>中文转乱码 · 乱码制造机</h2>
+            <p>把正常中文的 UTF-8 字节，故意交给另一种编码去解读——这就是早期论坛里满屏「涓枃娴嬭瘯」的由来。</p>
+          </div>
+          <div class="io single">
+            <div class="box">
+              <label for="m-in">原始中文</label>
+              <textarea id="m-in" spellcheck="false"></textarea>
+            </div>
+            <div class="box output">
+              <label for="m-out">生成的乱码</label>
+              <textarea id="m-out" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="presets" aria-label="经典乱码预设">
+            <span>经典乱码预设</span>
+            <button type="button" data-preset="gbk">涓枃 · GBK 误读</button>
+            <button type="button" data-preset="windows-1252">Ã¤Â¸Â­ · Latin-1</button>
+            <button type="button" data-preset="big5">銝剜 · Big5</button>
+            <button type="button" data-preset="shift_jis">荳ｭ譁 · 日文</button>
+            <button type="button" data-preset="koi8-r">Д╦╜ · 俄文</button>
+          </div>
+          <div class="row">
+            <label for="m-enc">被误读为</label>
+            <select id="m-enc"></select>
+            <button type="button" id="m-run" class="primary">制造乱码</button>
+            <button type="button" id="m-copy">复制乱码</button>
+            <button type="button" id="m-to-repair">送去解码器 →</button>
+          </div>
+          <div class="pipeline" id="pipe2" aria-label="乱码生成流程"></div>
+          <div class="matrix">
+            <h3>所有编码一览 <small>点击任意一行即可采纳</small></h3>
+            <table><thead><tr><th>误读编码</th><th>出来的样子</th></tr></thead><tbody id="m-table"></tbody></table>
+          </div>
+          <div id="m-msg"></div>
+        </section>
+
+        <!-- ===== 面板 3：乱码解码器 ===== -->
+        <section class="pane" role="tabpanel" id="pane-3" aria-labelledby="tab-3" hidden>
+          <div class="pane-head">
+            <h2>乱码解码器 / 一键修复</h2>
+            <p>反推字节：先用「误读编码」把乱码压回原始字节，再用「真实编码」重新解读。智能修复会遍历常见编码组合并按可信度排序。</p>
+          </div>
+          <div class="box" style="margin-bottom:12px">
+            <label for="r-in">粘贴乱码</label>
+            <textarea id="r-in" spellcheck="false" style="min-height:88px"></textarea>
+          </div>
+          <div class="row">
+            <button type="button" id="r-auto" class="primary">智能修复</button>
+            <button type="button" id="r-demo">填入示例乱码</button>
+            <button type="button" id="r-clear">清空</button>
+            <span class="tip" id="r-count">0 字符</span>
+          </div>
+          <div class="result">
+            <h3>修复候选 <small>按可信度排序 · 点击一条采纳</small></h3>
+            <div class="cands" id="r-list"><p class="tip">还没有结果，先粘贴一段乱码吧。</p></div>
+          </div>
+          <div class="manual">
+            <h3>手动指定编码</h3>
+            <div class="row">
+              <label for="r-wrong">误读编码</label><select id="r-wrong"></select>
+              <label for="r-true">真实编码</label><select id="r-true"></select>
+              <button type="button" id="r-manual">还原</button>
+            </div>
+            <textarea id="r-out" readonly spellcheck="false"></textarea>
+            <div class="row"><button type="button" id="r-copy">复制结果</button><span id="r-msg"></span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="statusbar"><span id="status">就绪</span><span id="stat-meta">内部使用 UTF-8 · 0 字符</span></div>
+    </div>
+  </section>
+
+  <footer class="footnotes" aria-label="页脚徽章">
+    <span class="badge xp-only">Best viewed at 1024 × 768 · IE6</span>
+    <span class="badge y2k-only"><span class="blink">★ NEW! ★</span> 本站完全离线运行</span>
+    <span class="badge pixel-only construction">UNDER CONSTRUCTION</span>
+    <span class="badge">100% 纯前端 · 无 CDN · 无 Cookie</span>
+    <span class="badge qf-foot">清风 Studio 出品</span>
+    <span class="badge" id="build-badge">Build 2001.01</span>
+  </footer>
+  <nav class="footer-links" aria-label="友情链接">
+    <span class="fl-label">★ 友情链接 / LINKS ★</span>
+    <a class="flink" href="https://qingfengstudio.cn" target="_blank" rel="noopener noreferrer" title="https://qingfengstudio.cn">
+      <i>清</i>清风官网 <small>qingfengstudio.cn</small>
+    </a>
+    <a class="flink" href="https://github.com/Lee-Ja7/wuxi" target="_blank" rel="noopener noreferrer" title="https://github.com/Lee-Ja7/wuxi">
+      <i>G</i>GitHub <small>Lee-Ja7/wuxi</small>
+    </a>
+    <a class="flink" href="https://v.douyin.com/eNEyoaMaow4/" target="_blank" rel="noopener noreferrer" title="https://v.douyin.com/eNEyoaMaow4/">
+      <i>抖</i>原作者抖音 <small>v.douyin.com</small>
+    </a>
+  </nav>
+</div>
+
+<div class="taskbar" aria-hidden="true">
+  <button class="start" type="button" tabindex="-1"><span>▦</span> 开始</button>
+  <div class="tb-divider"></div>
+  <div class="tb-tasks"><span class="tb-task">雾溪实验室 — Wuxi Lab</span></div>
+  <div class="tray" id="clock">--:--</div>
+</div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+const LS = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+             set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+const live = t => { $('#live').textContent = t; };
+const status = t => { $('#status').textContent = t; };
+const meta = t => { $('#stat-meta').textContent = t; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ==================== 编码引擎 ====================
+   浏览器只内置 TextDecoder（含 gbk 等 legacy 编码），没有 GBK 编码器。
+   这里在运行时用 TextDecoder 反查「字符 → 字节」映射表，动态造出编码器：
+   零外部依赖、零内置字库、约 70ms 建完全部 12 种编码表。            */
+const ENCODINGS = [
+  ['gbk',           'GBK / GB2312（简体中文）'],
+  ['big5',          'Big5（繁体中文）'],
+  ['shift_jis',     'Shift_JIS（日文）'],
+  ['euc-jp',        'EUC-JP（日文）'],
+  ['euc-kr',        'EUC-KR / CP949（韩文）'],
+  ['windows-1252',  'Windows-1252 / Latin-1（西欧）'],
+  ['windows-1251',  'Windows-1251（西里尔）'],
+  ['koi8-r',        'KOI8-R（俄文）'],
+  ['ibm866',        'IBM866 / CP866（DOS 俄文）'],
+  ['macintosh',     'MacRoman（经典 Mac）'],
+  ['iso-8859-2',    'ISO-8859-2（中欧）'],
+  ['utf-8',         'UTF-8（Unicode）']
+];
+const LEGACY = ENCODINGS.map(e=>e[0]).filter(e=>e!=='utf-8');
+const encCache = new Map();
+const decCache = new Map();
+
+function decoder(enc, fatal){
+  const key = enc + (fatal?'!':'');
+  if(!decCache.has(key)){
+    try{ decCache.set(key, new TextDecoder(enc, fatal ? {fatal:true} : {})); }
+    catch(e){ decCache.set(key, null); }
+  }
+  return decCache.get(key);
+}
+function buildEncoder(enc){
+  const dec = decoder(enc,false);
+  if(!dec) return new Map();
+  const map = new Map();
+  const add = (ch, bytes) => {
+    if(ch && ch.length===1 && ch!=='\uFFFD' && !map.has(ch)) map.set(ch, bytes);
+  };
+  for(let b=0;b<=0xFF;b++) add(dec.decode(Uint8Array.of(b)), [b]);
+  for(let lead=0x81;lead<=0xFE;lead++){
+    const trails=[], buf=[];
+    for(let t=0x40;t<=0xFE;t++){ if(t===0x7F) continue; trails.push(t); buf.push(lead,t); }
+    const s = dec.decode(Uint8Array.from(buf));
+    if(s.length===trails.length){
+      for(let i=0;i<trails.length;i++) add(s[i], [lead,trails[i]]);
+    }else{
+      for(let i=0;i<trails.length;i++) add(dec.decode(Uint8Array.of(lead,trails[i])), [lead,trails[i]]);
+    }
+  }
+  return map;
+}
+function encoderMap(enc){
+  if(!encCache.has(enc)) encCache.set(enc, enc==='utf-8' ? null : buildEncoder(enc));
+  return encCache.get(enc);
+}
+function encodeWith(text, enc, strict){
+  if(enc==='utf-8') return new TextEncoder().encode(text);
+  const map = encoderMap(enc);
+  if(!map || !map.size) return null;
+  const out=[];
+  for(const ch of text){
+    const b = map.get(ch);
+    if(!b){ if(strict) return null; continue; }
+    out.push(b[0]); if(b.length>1) out.push(b[1]);
+  }
+  return Uint8Array.from(out);
+}
+function decodeWith(bytes, enc, fatal){
+  const d = decoder(enc, !!fatal);
+  if(!d) return null;
+  try{ return d.decode(bytes); }catch(e){ return null; }
+}
+function prewarm(){
+  const t0 = performance.now();
+  LEGACY.forEach(encoderMap);
+  meta('已就绪 · 12 种编码表 · 建表 ' + Math.round(performance.now()-t0) + ' ms');
+}
+function fillSelect(sel, list, selected){
+  sel.innerHTML = list.map(([v,l]) => '<option value="'+v+'"'+(v===selected?' selected':'')+'>'+esc(l)+'</option>').join('');
+}
+
+/* ==================== 通用工具 ==================== */
+function toHex(bytes){
+  return Array.prototype.map.call(bytes, b => b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+}
+function parseHex(str){
+  const raw = str.trim();
+  if(!raw) return new Uint8Array(0);
+  const junk = raw.replace(/0x/gi,'').replace(/[\s,;:\-\[\]]/g,'');
+  if(/[^0-9a-f]/i.test(junk)) throw new Error('HEX 输入里含有非十六进制字符');
+  if(junk.length % 2) throw new Error('HEX 字节数不完整（应为偶数个十六进制位）');
+  const out = new Uint8Array(junk.length/2);
+  for(let i=0;i<out.length;i++) out[i]=parseInt(junk.substr(i*2,2),16);
+  return out;
+}
+function parseBase64(str){
+  const s = str.trim().replace(/\s/g,'');
+  if(!s) return new Uint8Array(0);
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function hexDump(bytes, label){
+  const head = (label||'字节检视') + ' · ' + bytes.length + ' bytes\n';
+  if(!bytes.length) return head + '（空）';
+  const lines=[];
+  for(let off=0; off<bytes.length; off+=16){
+    const part = bytes.subarray(off, Math.min(off+16, bytes.length));
+    const hx = Array.prototype.map.call(part, b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ').padEnd(47,' ');
+    const as = Array.prototype.map.call(part, b => (b>=32 && b<127) ? String.fromCharCode(b) : '.').join('');
+    lines.push('<span class="off">'+off.toString(16).toUpperCase().padStart(4,'0')+'</span>  '+esc(hx)+'  <span class="asc">'+esc(as)+'</span>');
+  }
+  return head + lines.join('\n');
+}
+function copyText(t){
+  if(!t){ return false; }
+  const done = () => { live('已复制到剪贴板'); return true; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallback());
+    return true;
+  }
+  return fallback();
+  function fallback(){
+    const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done(); else live('复制失败，请手动选中文本');
+    return ok;
+  }
+}
+function downloadBytes(bytes, name){
+  const blob = new Blob([bytes], {type:'application/octet-stream'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function say(box, text, kind){
+  box.innerHTML = text ? '<div class="msg '+(kind||'')+'">'+esc(text)+'</div>' : '';
+}
+function runPipeline(el, stages){
+  el.innerHTML = stages.map((s,i)=>'<div class="stage" style="--i:'+i+'"><b>'+esc(s[0])+'</b>'+esc(s[1])+'</div>').join('');
+  el.classList.remove('run'); void el.offsetWidth; el.classList.add('run');
+}
+
+/* ==================== 面板 1：编码转换 ==================== */
+let lastGbkBytes = null;
+function cmode(){ return $$('input[name=cmode]').find(r=>r.checked).value; }
+function setCmode(v, swapContent){
+  const old = cmode();
+  $$('input[name=cmode]').forEach(r=>{ r.checked = (r.value===v); });
+  if(swapContent && old!==v){
+    const a=$('#c-in').value, b=$('#c-out').value;
+    $('#c-in').value=b; $('#c-out').value=a;
+  }
+  syncCmodeUI();
+  convert(true);
+}
+function syncCmodeUI(){
+  const g = cmode()==='g2u';
+  $('#c-in-label').textContent = g ? 'GBK 字节（HEX）' : 'UTF-8 / Unicode 文本';
+  $('#c-in-hint').textContent  = g ? ($('#c-b64').checked ? 'Base64 字符串' : '空格 / 0x / 逗号 均可') : '直接输入中文';
+  $('#c-out-label').textContent= g ? '解码后的文本' : 'GBK 编码字节（HEX）';
+  $('#c-out-hint').textContent = g ? 'Unicode / UTF-8' : '可下载为 .txt';
+  $('#c-in').className = g ? 'mono' : '';
+  $('#c-out').className = g ? '' : 'mono';
+  $('#c-download').style.display = g ? 'none' : '';
+  $('#c-b64').parentElement.style.visibility = g ? '' : 'hidden';
+  $('#openfile').textContent = g ? '打开 GBK 文件…' : '打开文件…';
+}
+function convert(animate){
+  const g = cmode()==='g2u';
+  const input = $('#c-in').value;
+  const msg = $('#c-msg');
+  $('#c-in-count').textContent = '';
+  if(!input.trim()){
+    $('#c-out').value=''; $('#hexdump').textContent='字节检视：等待输入…'; say(msg,'');
+    runPipeline($('#pipe1'), g
+      ? [['GBK 字节','粘贴 HEX 或打开文件'],['按 GBK 解码','TextDecoder(gbk)'],['Unicode 文本','浏览器内部表示'],['UTF-8 字节','可复制 / 检视']]
+      : [['Unicode 文本','输入中文'],['按 GBK 编码','运行时反查表'],['GBK 字节','HEX / Base64'],['导出文件','真正的 .txt']]);
+    meta('内部使用 UTF-8 · 0 字符'); return;
+  }
+  try{
+    let bytes, text, u8;
+    if(g){
+      bytes = $('#c-b64').checked ? parseBase64(input) : parseHex(input);
+      text = decodeWith(bytes,'gbk');
+      if(text===null) throw new Error('浏览器不支持 GBK 解码');
+      u8 = new TextEncoder().encode(text);
+      $('#c-out').value = text;
+      $('#c-in-count').textContent = bytes.length + ' 字节';
+      $('#hexdump').innerHTML = hexDump(u8,'输出文本的 UTF-8 字节');
+      lastGbkBytes = bytes;
+      runPipeline($('#pipe1'), [
+        ['GBK 字节', bytes.length+' bytes'],
+        ['按 GBK 解码','TextDecoder(gbk)'],
+        ['Unicode 文本', text.length+' 字符'],
+        ['UTF-8 字节', u8.length+' bytes']
+      ]);
+      say(msg,'解码完成：'+bytes.length+' 个 GBK 字节 → '+text.length+' 个字符。','ok');
+      status('GBK → UTF-8 完成'); meta('输入 '+bytes.length+' B · 输出 '+u8.length+' B (UTF-8) · '+text.length+' 字符');
+    }else{
+      text = input;
+      bytes = encodeWith(text,'gbk',true);
+      if(!bytes) throw new Error('文本中含有 GBK 无法表示的字符（例如 emoji 或生僻字）');
+      u8 = new TextEncoder().encode(text);
+      $('#c-out').value = toHex(bytes);
+      $('#c-in-count').textContent = text.length + ' 字符';
+      $('#hexdump').innerHTML = hexDump(bytes,'输出的 GBK 字节');
+      lastGbkBytes = bytes;
+      runPipeline($('#pipe1'), [
+        ['Unicode 文本', text.length+' 字符'],
+        ['按 GBK 编码','运行时反查表'],
+        ['GBK 字节', bytes.length+' bytes'],
+        ['导出文件','可下载 .txt']
+      ]);
+      let bin=''; for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+      say(msg,'编码完成：'+text.length+' 个字符 → '+bytes.length+' 个 GBK 字节。Base64：'+btoa(bin).slice(0,52)+(bytes.length>39?'…':''),'ok');
+      status('UTF-8 → GBK 完成'); meta('输入 '+u8.length+' B (UTF-8) · 输出 '+bytes.length+' B (GBK) · '+text.length+' 字符');
+    }
+    if(animate) live('转换完成');
+  }catch(e){
+    $('#c-out').value=''; say(msg,'转换失败：'+e.message,'err'); status('出错'); live('转换失败：'+e.message);
+  }
+}
+let convTimer;
+$('#c-in').addEventListener('input', ()=>{ clearTimeout(convTimer); convTimer=setTimeout(()=>convert(false), 260); });
+$('#c-b64').addEventListener('change', ()=>{ syncCmodeUI(); convert(true); });
+$$('input[name=cmode]').forEach(r=>r.addEventListener('change',()=>setCmode(r.value,false)));
+$('#swap').addEventListener('click', ()=>setCmode(cmode()==='g2u'?'u2g':'g2u', true));
+$('#c-run').addEventListener('click', ()=>convert(true));
+$('#c-copy').addEventListener('click', ()=>copyText($('#c-out').value));
+$('#demo1').addEventListener('click', ()=>{
+  const bytes = encodeWith('你好，欢迎来到雾溪实验室！','gbk') || new Uint8Array(0);
+  setCmode('g2u',false); $('#c-b64').checked=false; syncCmodeUI();
+  $('#c-in').value = toHex(bytes); convert(true);
+});
+$('#c-download').addEventListener('click', ()=>{
+  if(!lastGbkBytes || cmode()!=='u2g'){ say($('#c-msg'),'请先切到 UTF-8 → GBK 并完成一次转换。','err'); return; }
+  downloadBytes(lastGbkBytes,'gbk-output.txt'); live('已导出 GBK 编码的文本文件');
+});
+$('#openfile').addEventListener('click', ()=>$('#file').click());
+$('#file').addEventListener('change', async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const buf = new Uint8Array(await f.arrayBuffer());
+  $('#c-b64').checked=false; setCmode('g2u',false); syncCmodeUI();
+  $('#c-in').value = toHex(buf); convert(true);
+  say($('#c-msg'),'已读取 '+f.name+'（'+buf.length+' 字节）。','ok');
+  e.target.value='';
+});
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); convert(true); }
+});
+
+/* ==================== 面板 2：乱码制造机 ==================== */
+let lastMoji = null;      // 本页最近一次生成的乱码及其原始 UTF-8 字节
+let pendingBytes = null;  // 由「送去解码器」带过来的原始字节，用于无损还原
+function mojibake(text, enc){
+  const bytes = new TextEncoder().encode(text);
+  return { bytes:bytes, out:decodeWith(bytes, enc) };
+}
+function makeMoji(animate){
+  const text=$('#m-in').value, enc=$('#m-enc').value;
+  if(!text){ $('#m-out').value=''; renderMatrix(''); return; }
+  const r = mojibake(text, enc);
+  if(r.out===null){ say($('#m-msg'),'当前浏览器不支持 '+enc+' 解码。','err'); return; }
+  $('#m-out').value = r.out;
+  lastMoji = { text:r.out, bytes:r.bytes, enc:enc };
+  $$('[data-preset]').forEach(x=>x.classList.toggle('on', x.getAttribute('data-preset')===enc));
+  runPipeline($('#pipe2'), [
+    ['原始文本', text.length+' 字符'],
+    ['UTF-8 字节', r.bytes.length+' bytes'],
+    ['被误读为 '+enc, 'TextDecoder('+enc+')'],
+    ['乱码', r.out.length+' 字符']
+  ]);
+  renderMatrix(text);
+  status('乱码生成完成 · '+enc); meta(text.length+' 字符 → '+r.bytes.length+' B → '+r.out.length+' 字符');
+  say($('#m-msg'),'搞定。末尾若出现方块，是字节被截断的真实乱码；点「送去解码器 →」可凭原始字节无损还原。','ok');
+  if(animate) live('已生成乱码');
+}
+function renderMatrix(text){
+  const tb=$('#m-table');
+  if(!text){ tb.innerHTML='<tr><td colspan="2" class="tip">输入中文后，这里会列出所有编码的效果。</td></tr>'; return; }
+  tb.innerHTML = LEGACY.map(e=>{
+    const r = mojibake(text, e);
+    return '<tr data-enc="'+e+'" title="点击采纳这一行的乱码"><td class="enc">'+esc(e)+'</td><td class="fx">'+esc(r.out===null?'(不支持)':r.out)+'</td></tr>';
+  }).join('');
+}
+$('#m-table').addEventListener('click', e=>{
+  const tr=e.target.closest('tr[data-enc]'); if(!tr) return;
+  const enc=tr.getAttribute('data-enc');
+  $('#m-enc').value=enc; makeMoji(false);
+  $$('#m-table tr').forEach(x=>x.style.outline=''); tr.style.outline='2px solid var(--accent)';
+});
+$('#m-in').addEventListener('input', ()=>{ clearTimeout(window._mt); window._mt=setTimeout(()=>makeMoji(false),260); });
+$('#m-enc').addEventListener('change', ()=>makeMoji(true));
+$$('[data-preset]').forEach(b=>b.addEventListener('click', ()=>{
+  $('#m-enc').value=b.getAttribute('data-preset');
+  if(!$('#m-in').value.trim()) $('#m-in').value='中文测试，欢迎来到雾溪实验室！';
+  makeMoji(true);
+}));
+$('#m-run').addEventListener('click', ()=>makeMoji(true));
+$('#m-copy').addEventListener('click', ()=>copyText($('#m-out').value));
+$('#m-to-repair').addEventListener('click', ()=>{
+  $('#r-in').value=$('#m-out').value;
+  pendingBytes = (lastMoji && lastMoji.text===$('#m-out').value) ? lastMoji : null;
+  updateRCount(); selectTab2('tab-3'); repair();
+});
+
+/* ==================== 面板 3：乱码解码器 ==================== */
+const TRUES = ['utf-8','gbk','big5','shift_jis','euc-kr','windows-1252'];
+function scoreText(s, inLen){
+  const gm = encoderMap('gbk');
+  let v=0;
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(c>=0x4E00 && c<=0x9FFF){
+      const b = gm && gm.get(ch);
+      v += (b && b.length===2 && b[0]>=0xB0 && b[0]<=0xD7) ? 6 : 0.4; // GB2312 一级常用字
+    }else if((c>=0x3000&&c<=0x303F)||(c>=0xFF01&&c<=0xFF65)) v+=3;
+    else if(c>=0x20&&c<=0x7E) v+=0.5;
+    else if(c===0xFFFD) v-=12;
+    else if(c<0x20 && c!==9 && c!==10 && c!==13) v-=8;
+    else v-=4;
+  }
+  return v + (inLen - s.length)*0.5;
+}
+function repair(){
+  const text=$('#r-in').value;
+  const list=$('#r-list');
+  if(!text.trim()){ list.innerHTML='<p class="tip">还没有结果，先粘贴一段乱码吧。</p>'; status('就绪'); return; }
+  status('正在遍历编码组合…');
+  $('#r-auto').disabled = true;
+  setTimeout(()=>{ $('#r-auto').disabled=false; doRepair(text, list); }, 16);
+}
+function doRepair(text, list){
+  const wrongs = LEGACY.concat(['utf-8']);
+  const seen=new Set(), res=[];
+  for(const w of wrongs) for(const t of TRUES){
+    if(w===t) continue;
+    const bytes=encodeWith(text,w);              // 容错：跳过替换字符等无法表示的字符
+    if(!bytes || !bytes.length) continue;
+    const out=decodeWith(bytes,t,false);         // 容错解码，由评分筛出可信结果
+    if(out===null || out===text || seen.has(out)) continue;
+    seen.add(out);
+    res.push({w:w,t:t,out:out,s:scoreText(out,text.length)});
+  }
+  if(pendingBytes && pendingBytes.text===text){ // 本页生成：原始字节零损失还原
+    const exact=decodeWith(pendingBytes.bytes,'utf-8');
+    if(exact!==null) res.push({w:pendingBytes.enc,t:'utf-8',out:exact,s:Number.MAX_SAFE_INTEGER,exact:true});
+  }
+  res.sort((a,b)=>b.s-a.s);
+  const top=res.slice(0,8);
+  const best=res.filter(r=>Number.isFinite(r.s)&&!r.exact).reduce((m,r)=>Math.max(m,r.s),0) || 1;
+  if(!top.length || (best<0 && !top[0].exact)){
+    list.innerHTML='<div class="msg err">没有找到可靠的还原结果。试试手动指定编码，或确认粘贴的是完整乱码。</div>';
+    status('未找到可靠结果'); return;
+  }
+  list.innerHTML = top.map((r,i)=>{
+    const pct = r.exact ? 100 : Math.max(2, Math.round(Math.max(0,r.s)/best*100));
+    return '<div class="cand'+(i===0?' picked':'')+(r.exact?' exact':'')+'" style="--i:'+i+'" data-text="'+esc(r.out)+'">'+
+      '<div class="txt">'+esc(r.out)+'</div>'+
+      '<div class="meta">'+(r.exact ? '本页生成 · 原始字节无损还原' : esc(r.w)+' → '+esc(r.t))+'</div>'+
+      '<div class="rate">'+pct+'%</div>'+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  }).join('');
+  $('#r-out').value=top[0].out;
+  $('#r-wrong').value=top[0].w; $('#r-true').value=top[0].t;
+  status(top[0].exact ? '已用原始字节无损还原' : '找到 '+res.length+' 个候选 · 已自动采纳最佳');
+  meta(top[0].exact ? '无损还原 · '+top[0].w+' → utf-8' : '最佳组合：'+top[0].w+' → '+top[0].t);
+  live('修复完成，最佳结果已填入输出框');
+}
+$('#r-list').addEventListener('click', e=>{
+  const c=e.target.closest('.cand'); if(!c) return;
+  $$('#r-list .cand').forEach(x=>x.classList.remove('picked')); c.classList.add('picked');
+  $('#r-out').value=c.getAttribute('data-text'); live('已采纳该候选');
+});
+function manualRepair(){
+  const text=$('#r-in').value, w=$('#r-wrong').value, t=$('#r-true').value;
+  if(!text){ sayInline('请先粘贴乱码。',true); return; }
+  if(pendingBytes && pendingBytes.text===text){
+    const exact=decodeWith(pendingBytes.bytes,t);
+    if(exact!==null){
+      $('#r-out').value=exact;
+      sayInline('使用本页生成的原始字节，按 '+t+' 完成无损还原。');
+      status('手动无损还原完成'); live('手动还原完成'); return;
+    }
+  }
+  const bytes=encodeWith(text,w);
+  if(!bytes){ sayInline('当前浏览器不支持 '+w+' 编码表。',true); return; }
+  const out=decodeWith(bytes,t,false);
+  if(out===null){ sayInline('当前浏览器不支持 '+t+' 解码。',true); return; }
+  $('#r-out').value=out;
+  sayInline('还原完成（'+bytes.length+' 字节按 '+t+' 解读）。');
+  status('手动还原完成'); live('手动还原完成');
+}
+function sayInline(t,err){ $('#r-msg').innerHTML='<span style="color:'+(err?'var(--warn)':'var(--ok)')+'">'+esc(t)+'</span>'; }
+function updateRCount(){ $('#r-count').textContent = $('#r-in').value.length + ' 字符'; }
+$('#r-auto').addEventListener('click', repair);
+$('#r-manual').addEventListener('click', manualRepair);
+$('#r-copy').addEventListener('click', ()=>copyText($('#r-out').value));
+$('#r-clear').addEventListener('click', ()=>{ pendingBytes=null; $('#r-in').value=''; $('#r-out').value=''; $('#r-msg').innerHTML=''; updateRCount(); $('#r-list').innerHTML='<p class="tip">还没有结果，先粘贴一段乱码吧。</p>'; status('就绪'); });
+$('#r-demo').addEventListener('click', ()=>{
+  const src='这是一段被误读的中文，智能修复可以把它找回来。';
+  $('#r-in').value=decodeWith(new TextEncoder().encode(src),'gbk')||'';
+  pendingBytes=null; updateRCount(); repair();
+});
+$('#r-in').addEventListener('input', ()=>{ pendingBytes=null; updateRCount(); });
+
+/* ==================== 主题 / 标签 / 装饰 ==================== */
+const MQ = {
+  xp:'★ 中文转乱码，一键生成涓枃娴嬭瘯 ★ 雾溪实验室 ★ 所有转换均在本机完成，不上传任何数据 ★ 提示：Ctrl + Enter 立即转换 ★ ',
+  y2k:'★ WELCOME TO MY HOMEPAGE ★ 本站完全离线运行 ★ 建议使用 800×600 分辨率浏览 ★ 记得在留言簿签名哦 ★ 乱码不是病毒，是编码不匹配 ★ ',
+  pixel:'◆ PRESS START ◆ INSERT COIN ◆ GBK / UTF-8 CONVERTER ◆ NO NETWORK REQUIRED ◆ HIGH SCORE: 000001 ◆ '
+};
+function setTheme(name, save){
+  document.documentElement.setAttribute('data-theme', name);
+  $$('[data-set-theme]').forEach(b=>b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme')===name)));
+  $$('#mq-text span').forEach(s=>{ s.textContent = MQ[name] || MQ.xp; });
+  if(save){ LS.set('charsetlab.theme', name); live('界面已切换为 '+name+' 皮肤'); }
+}
+$$('[data-set-theme]').forEach(b=>b.addEventListener('click',()=>setTheme(b.getAttribute('data-set-theme'),true)));
+
+const tabIds=['tab-2','tab-3','tab-1'];
+const PANE_OF = {'tab-1':'pane-1','tab-2':'pane-2','tab-3':'pane-3'};
+function selectTab2(id){
+  tabIds.forEach(t=>{
+    const b=$('#'+t), pane=$('#'+PANE_OF[t]), on=(t===id);
+    b.setAttribute('aria-selected', String(on)); b.tabIndex=on?0:-1;
+    pane.hidden=!on;
+    if(on){ pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter'); }
+  });
+  status(($('#'+id).getAttribute('data-label')||'工具') + ' · 就绪');
+}
+$$('[role=tab]').forEach(b=>{
+  b.addEventListener('click',()=>selectTab2(b.id));
+  b.addEventListener('keydown', e=>{
+    const i=tabIds.indexOf(b.id); let n=null;
+    if(e.key==='ArrowRight') n=(i+1)%3; else if(e.key==='ArrowLeft') n=(i+2)%3;
+    else if(e.key==='Home') n=0; else if(e.key==='End') n=2;
+    if(n!==null){ e.preventDefault(); selectTab2(tabIds[n]); $('#'+tabIds[n]).focus(); }
+  });
+});
+
+function tickClock(){
+  const d=new Date();
+  $('#clock').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function initCounter(){
+  let n = parseInt(LS.get('charsetlab.hits','0'),10)||0; n++;
+  LS.set('charsetlab.hits', String(n));
+  $('#hits').textContent = String(n).padStart(6,'0');
+}
+
+/* ==================== 启动 ==================== */
+fillSelect($('#m-enc'), ENCODINGS.filter(e=>e[0]!=='utf-8'), 'gbk');
+fillSelect($('#r-wrong'), ENCODINGS, 'gbk');
+fillSelect($('#r-true'), ENCODINGS, 'utf-8');
+const hashTheme = location.hash.slice(1);
+setTheme(['xp','y2k','pixel'].indexOf(hashTheme)>=0 ? hashTheme : LS.get('charsetlab.theme','xp'), false);
+tickClock(); setInterval(tickClock, 20000);
+initCounter();
+$('#build-badge').textContent = 'Build ' + new Date().getFullYear() + '.01 · v0.1';
+
+const demoBytes = encodeWith('你好，欢迎来到雾溪实验室！','gbk') || new Uint8Array(0);
+$('#c-in').value = toHex(demoBytes);
+$('#m-in').value = '中文测试，欢迎来到雾溪实验室！';
+const demoBroken = decodeWith(new TextEncoder().encode('这是一段被误读的中文。'),'gbk')||'';
+$('#r-in').value = demoBroken; updateRCount();
+syncCmodeUI(); convert(false); makeMoji(false);
+renderMatrix($('#m-in').value);
+$('#r-list').innerHTML = '<p class="tip">点「智能修复」开始，或手动指定两种编码。</p>';
+status('中文转乱码 · 就绪');
+if('requestIdleCallback' in window) requestIdleCallback(prewarm); else setTimeout(prewarm, 200);
+})();
+</script>
+</body>
+</html>
