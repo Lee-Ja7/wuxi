@@ -80,7 +80,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0; min-height:100vh; padding:26px 18px 74px;
+  margin:0; min-height:100vh; padding:26px 18px 106px;
   font:var(--fs)/1.6 var(--font); color:var(--ink);
   background:var(--page-bg);
   transition:background var(--d-slow) var(--ease),color var(--d) var(--ease);
@@ -383,6 +383,16 @@ tbody tr:hover{background:var(--sel)}
   background:#3470EE;border-radius:2px;
 }
 .flink small{font-size:9px;opacity:.75;letter-spacing:.2px}
+/* 客户端下载区：比友情链接略醒目，但仍是克制的徽章尺寸 */
+.dl-links{margin-top:10px}
+.flink.dl{border-color:#7fe3a0;background:rgba(0,90,40,.42)}
+.flink.dl i{background:#1a8f4a}
+.flink.dl:hover{background:#1a8f4a;border-color:#b6ffcf}
+[data-theme="y2k"] .flink.dl{border-color:#5cffb1;background:rgba(0,160,110,.28)}
+[data-theme="y2k"] .flink.dl:hover{background:#00c98a;border-color:#ffe600}
+[data-theme="pixel"] .flink.dl{background:#d8ffe3;border-color:#2a7a45}
+[data-theme="pixel"] .flink.dl i{background:#2a7a45}
+[data-theme="pixel"] .flink.dl:hover{background:#9cf0b5}
 [data-theme="y2k"] .fl-label{color:#c9b6f5}
 [data-theme="y2k"] .flink{border-color:#00f0ff;background:rgba(122,0,255,.35)}
 [data-theme="y2k"] .flink:hover{background:#ff3ec9;border-color:#ffe600}
@@ -420,8 +430,8 @@ tbody tr:hover{background:var(--sel)}
   .panes{padding:12px}
   .stage{min-width:100%;margin:0!important;margin-bottom:6px!important}
   .stage+.stage::before{content:"↓";left:50%;top:-13px;transform:translateX(-50%)}
-  .tabs{overflow-x:auto}
-  .tabs button{white-space:nowrap}
+  .tabs{flex-wrap:wrap;overflow-x:visible}
+  .tabs button{white-space:nowrap;flex:1 1 auto;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
@@ -527,6 +537,11 @@ tbody tr:hover{background:var(--sel)}
             <div class="box">
               <label for="m-in">原始中文</label>
               <textarea id="m-in" spellcheck="false"></textarea>
+              <div class="box-f">
+                <button type="button" id="m-paste">粘贴剪贴板</button>
+                <button type="button" id="m-clear">清空</button>
+                <span>输入时自动生成</span>
+              </div>
             </div>
             <div class="box output">
               <label for="m-out">生成的乱码</label>
@@ -568,7 +583,7 @@ tbody tr:hover{background:var(--sel)}
           </div>
           <div class="row">
             <button type="button" id="r-auto" class="primary">智能修复</button>
-            <button type="button" id="r-demo">填入示例乱码</button>
+            <button type="button" id="r-paste">粘贴剪贴板</button>
             <button type="button" id="r-clear">清空</button>
             <span class="tip" id="r-count">0 字符</span>
           </div>
@@ -610,7 +625,22 @@ tbody tr:hover{background:var(--sel)}
       <i>G</i>GitHub <small>Lee-Ja7/wuxi</small>
     </a>
     <a class="flink" href="https://v.douyin.com/eNEyoaMaow4/" target="_blank" rel="noopener noreferrer" title="https://v.douyin.com/eNEyoaMaow4/">
-      <i>抖</i>原作者抖音 <small>v.douyin.com</small>
+      <i>抖</i>视频博主抖音 <small>v.douyin.com</small>
+    </a>
+    <a class="flink" href="https://v.douyin.com/A1Mssh6NKF4/" target="_blank" rel="noopener noreferrer" title="https://v.douyin.com/A1Mssh6NKF4/">
+      <i>抖</i>工具作者抖音 <small>v.douyin.com</small>
+    </a>
+  </nav>
+  <nav class="footer-links dl-links" aria-label="客户端下载">
+    <span class="fl-label">★ 下载客户端 / DOWNLOAD ★</span>
+    <a class="flink dl" href="https://github.com/Lee-Ja7/wuxi/releases/download/wuxi/WuxiLab.exe" target="_blank" rel="noopener noreferrer" title="Windows 版 WuxiLab.exe">
+      <i>⊞</i>Windows 版 <small>WuxiLab.exe</small>
+    </a>
+    <a class="flink dl" href="https://github.com/Lee-Ja7/wuxi/releases/download/wuxi/WuxiLab.apk" target="_blank" rel="noopener noreferrer" title="Android 版 WuxiLab.apk">
+      <i>◈</i>Android 版 <small>WuxiLab.apk</small>
+    </a>
+    <a class="flink dl" href="https://github.com/Lee-Ja7/wuxi/releases/tag/wuxi" target="_blank" rel="noopener noreferrer" title="查看全部版本">
+      <i>G</i>版本列表 <small>Releases · wuxi</small>
     </a>
   </nav>
 </div>
@@ -764,6 +794,36 @@ function copyText(t){
     document.body.removeChild(ta);
     if(ok) done(); else live('复制失败，请手动选中文本');
     return ok;
+  }
+}
+/* 粘贴剪贴板：安全上下文直接读；file:// / WebView 下退化为「聚焦输入框 + 捕获一次粘贴事件」，
+   这样离线打开与 APK 内嵌页面同样可用，不会因 Clipboard API 被禁用而失效。 */
+function pasteInto(ta, after){
+  const apply = t => {
+    if(!t){ live('剪贴板里没有文本'); status('剪贴板为空'); return; }
+    ta.value = t;
+    ta.dispatchEvent(new Event('input', {bubbles:true}));  // 复用已有的自动转换 / 计数逻辑
+    live('已粘贴 ' + t.length + ' 个字符');
+    status('已粘贴剪贴板内容');
+    if(after) after();
+  };
+  if(navigator.clipboard && navigator.clipboard.readText && window.isSecureContext){
+    navigator.clipboard.readText().then(apply).catch(()=>viaPasteEvent());
+    return;
+  }
+  viaPasteEvent();
+  function viaPasteEvent(){
+    let done=false;
+    const onPaste = () => {
+      done=true; cleanup();
+      setTimeout(()=>apply(ta.value), 0);   // 先让浏览器完成粘贴，再读回内容
+    };
+    const cleanup = () => ta.removeEventListener('paste', onPaste);
+    ta.addEventListener('paste', onPaste);
+    ta.focus();
+    live('请按 Ctrl + V（手机长按粘贴），内容会自动填入');
+    status('等待粘贴…');
+    setTimeout(()=>{ if(!done) cleanup(); }, 15000);
   }
 }
 function downloadBytes(bytes, name){
@@ -938,6 +998,18 @@ $$('[data-preset]').forEach(b=>b.addEventListener('click', ()=>{
   makeMoji(true);
 }));
 $('#m-run').addEventListener('click', ()=>makeMoji(true));
+$('#m-paste').addEventListener('click', ()=>pasteInto($('#m-in')));
+$('#m-clear').addEventListener('click', ()=>{
+  clearTimeout(window._mt);              // 取消尚未触发的自动生成防抖
+  $('#m-in').value=''; $('#m-out').value='';
+  lastMoji=null;                          // 避免清空后「送去解码器」仍带旧字节
+  say($('#m-msg'),'');
+  renderMatrix('');
+  $('#pipe2').innerHTML='';
+  status('中文转乱码 · 已清空'); meta('内部使用 UTF-8 · 0 字符');
+  live('已清空输入与结果');
+  $('#m-in').focus();
+});
 $('#m-copy').addEventListener('click', ()=>copyText($('#m-out').value));
 $('#m-to-repair').addEventListener('click', ()=>{
   $('#r-in').value=$('#m-out').value;
@@ -1037,12 +1109,8 @@ function updateRCount(){ $('#r-count').textContent = $('#r-in').value.length + '
 $('#r-auto').addEventListener('click', repair);
 $('#r-manual').addEventListener('click', manualRepair);
 $('#r-copy').addEventListener('click', ()=>copyText($('#r-out').value));
+$('#r-paste').addEventListener('click', ()=>pasteInto($('#r-in')));
 $('#r-clear').addEventListener('click', ()=>{ pendingBytes=null; $('#r-in').value=''; $('#r-out').value=''; $('#r-msg').innerHTML=''; updateRCount(); $('#r-list').innerHTML='<p class="tip">还没有结果，先粘贴一段乱码吧。</p>'; status('就绪'); });
-$('#r-demo').addEventListener('click', ()=>{
-  const src='这是一段被误读的中文，智能修复可以把它找回来。';
-  $('#r-in').value=decodeWith(new TextEncoder().encode(src),'gbk')||'';
-  pendingBytes=null; updateRCount(); repair();
-});
 $('#r-in').addEventListener('input', ()=>{ pendingBytes=null; updateRCount(); });
 
 /* ==================== 主题 / 标签 / 装饰 ==================== */
@@ -1098,13 +1166,12 @@ const hashTheme = location.hash.slice(1);
 setTheme(['xp','y2k','pixel'].indexOf(hashTheme)>=0 ? hashTheme : LS.get('charsetlab.theme','xp'), false);
 tickClock(); setInterval(tickClock, 20000);
 initCounter();
-$('#build-badge').textContent = 'Build ' + new Date().getFullYear() + '.01 · v0.1';
+$('#build-badge').textContent = 'Build ' + new Date().getFullYear() + '.01 · v1.2';
 
 const demoBytes = encodeWith('你好，欢迎来到雾溪实验室！','gbk') || new Uint8Array(0);
 $('#c-in').value = toHex(demoBytes);
 $('#m-in').value = '中文测试，欢迎来到雾溪实验室！';
-const demoBroken = decodeWith(new TextEncoder().encode('这是一段被误读的中文。'),'gbk')||'';
-$('#r-in').value = demoBroken; updateRCount();
+updateRCount();
 syncCmodeUI(); convert(false); makeMoji(false);
 renderMatrix($('#m-in').value);
 $('#r-list').innerHTML = '<p class="tip">点「智能修复」开始，或手动指定两种编码。</p>';
